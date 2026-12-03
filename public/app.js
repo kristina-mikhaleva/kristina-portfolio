@@ -1,4 +1,4 @@
-import { avatarMarkup, initAvatar } from './avatar.js?v=20261203';
+import { avatarMarkup, initAvatar } from './avatar.js?v=20261203-mobile';
 import { escapeHTML as e, safeURL, published, formatDuration, validateContent, getTariffSelection, telegramDraftURL } from './lib.js?v=20261119-telegram';
 import { hydrateDraftMedia } from './draft-store.js';
 
@@ -269,6 +269,7 @@ function initAnalytics() {
   notice.hidden=saved==='accepted'||saved==='rejected';
   if(saved==='accepted') start();
 }
+
 
 
 

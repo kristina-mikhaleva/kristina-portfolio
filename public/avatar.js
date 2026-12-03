@@ -2,20 +2,38 @@ export const avatarMarkup = "<style>#about.about-with-avatar{grid-template-colum
 export function initAvatar(){
  const stage=document.querySelector('.portfolio-avatar');if(!stage)return;
  const portrait=stage.querySelector('#avatar-portrait'),eyes=[...stage.querySelectorAll('.avatar-iris')];
- const allowed=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
- let x=0,y=0,tx=0,ty=0,raf=0,last=0,visible=false;
- function start(){if(!raf&&visible&&!document.hidden)raf=requestAnimationFrame(tick);}
- function tick(t){raf=0;const dt=last?Math.min((t-last)/1000,.05):1/60;last=t;const f=1-Math.exp(-dt*10);x+=(tx-x)*f;y+=(ty-y)*f;
-  if(Math.abs(tx-x)+Math.abs(ty-y)<.001){x=tx;y=ty;}
+ const desktop=matchMedia('(hover:hover) and (pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ let x=0,y=0,tx=0,ty=0,raf=0,last=0,visible=false,played=false,cycleStart=null,touchStart=null;
+ function render(){
   eyes.forEach(eye=>eye.setAttribute('transform',`translate(${(x*23).toFixed(3)} ${(y*16).toFixed(3)})`));
   portrait.setAttribute('transform',`translate(${(x*2).toFixed(3)} ${(y*1.5).toFixed(3)}) rotate(${(x*.9).toFixed(3)} 630 900)`);
-  if(x!==tx||y!==ty)start();else last=0;
  }
- function reset(){tx=ty=0;start();}
- window.addEventListener('pointermove',e=>{if(!allowed.matches||!visible||e.pointerType!=='mouse')return;const r=stage.getBoundingClientRect(),dx=(e.clientX-r.left-r.width*.5)/(r.width*.6),dy=(e.clientY-r.top-r.height*.42)/(r.height*.6),length=Math.hypot(dx,dy);tx=length>1?dx/length:dx;ty=length>1?dy/length:dy;start();},{passive:true});
- document.documentElement.addEventListener('pointerleave',reset);window.addEventListener('blur',reset);allowed.addEventListener('change',reset);
- new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){reset();}else{cancelAnimationFrame(raf);raf=0;last=0;}},{threshold:.1}).observe(stage);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;last=0;tx=ty=0;}else reset();});
- stage.addEventListener('keydown',e=>{if(!allowed.matches)return;const dirs={ArrowLeft:[-.9,0],ArrowRight:[.9,0],ArrowUp:[0,-.9],ArrowDown:[0,.9],Escape:[0,0]};if(dirs[e.key]){e.preventDefault();[tx,ty]=dirs[e.key];start();}});
- stage.addEventListener('blur',reset);
+ function start(){if(!raf&&visible&&!document.hidden&&!reduced.matches)raf=requestAnimationFrame(tick);}
+ function stop(){cancelAnimationFrame(raf);raf=0;last=0;cycleStart=null;tx=ty=x=y=0;render();}
+ function tick(t){
+  raf=0;const dt=last?Math.min((t-last)/1000,.05):1/60;last=t;
+  if(cycleStart!==null){
+   const progress=Math.min(1,Math.max(0,(t-cycleStart)/2600));
+   tx=.72*Math.sin(progress*2*Math.PI)*Math.sin(progress*Math.PI);ty=-.16*Math.sin(progress*Math.PI);
+   if(progress===1){cycleStart=null;tx=ty=0;}
+  }
+  const f=1-Math.exp(-dt*10);x+=(tx-x)*f;y+=(ty-y)*f;
+  if(Math.abs(tx-x)+Math.abs(ty-y)<.001){x=tx;y=ty;}
+  render();if(cycleStart!==null||x!==tx||y!==ty)start();else last=0;
+ }
+ function play(){if(desktop.matches||reduced.matches||!visible||document.hidden||cycleStart!==null)return;cycleStart=performance.now();played=true;start();}
+ function reset(){cycleStart=null;tx=ty=0;start();}
+ function accessibility(){stage.setAttribute('role',desktop.matches?'img':'button');stage.setAttribute('aria-label',desktop.matches?'Аватар Кристины Михалевой':'Аватар Кристины Михалевой. Нажмите, чтобы повторить движение взгляда.');}
+ accessibility();
+ window.addEventListener('pointermove',e=>{if(!desktop.matches||reduced.matches||!visible||e.pointerType!=='mouse')return;const r=stage.getBoundingClientRect(),dx=(e.clientX-r.left-r.width*.5)/(r.width*.6),dy=(e.clientY-r.top-r.height*.42)/(r.height*.6),length=Math.hypot(dx,dy);tx=length>1?dx/length:dx;ty=length>1?dy/length:dy;start();},{passive:true});
+ stage.addEventListener('pointerdown',e=>{touchStart={x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
+ stage.addEventListener('pointerup',e=>{if(touchStart&&Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y)<12&&performance.now()-touchStart.t<600)play();touchStart=null;},{passive:true});
+ stage.addEventListener('pointercancel',()=>{touchStart=null;},{passive:true});
+ document.documentElement.addEventListener('pointerleave',()=>{if(desktop.matches)reset();});window.addEventListener('blur',stop);
+ desktop.addEventListener('change',()=>{stop();accessibility();if(!desktop.matches&&!played)play();});
+ reduced.addEventListener('change',()=>{stop();if(!reduced.matches&&!desktop.matches&&!played)play();});
+ new IntersectionObserver(entries=>{const entry=entries[0];visible=entry.isIntersecting&&entry.intersectionRatio>=.35;if(visible){if(!desktop.matches&&!played)play();}else stop();},{threshold:[0,.35]}).observe(stage);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+ stage.addEventListener('keydown',e=>{if(!desktop.matches&&(e.key==='Enter'||e.key===' ')){e.preventDefault();play();return;}if(!desktop.matches||reduced.matches)return;const dirs={ArrowLeft:[-.9,0],ArrowRight:[.9,0],ArrowUp:[0,-.9],ArrowDown:[0,.9],Escape:[0,0]};if(dirs[e.key]){e.preventDefault();[tx,ty]=dirs[e.key];start();}});
+ stage.addEventListener('blur',()=>{if(desktop.matches)reset();});
 }
