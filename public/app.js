@@ -1,3 +1,4 @@
+import { avatarMarkup, initAvatar } from './avatar.js?v=20261203';
 import { escapeHTML as e, safeURL, published, formatDuration, validateContent, getTariffSelection, telegramDraftURL } from './lib.js?v=20261119-telegram';
 import { hydrateDraftMedia } from './draft-store.js';
 
@@ -111,8 +112,9 @@ function moveReview(direction) {
 
 function renderHome() {
   const ticker=['SMM-стратегия','Авито','Геосервисы','Контент-план','Оформление','Тексты объявлений','Аналитика','Отзывы','Карточки компаний','Продвижение'];
-  $('#main').innerHTML = `<section class="wrap hero"><div class="hero-copy"><div class="eyebrow">${e(data.hero.eyebrow)}</div><h1>${e(data.hero.title)}</h1><p>${e(data.hero.subtitle)}</p><div class="button-row">${btn(data.hero.primary,'cases.html'+draftSuffix,'dark')}${telegram(data.hero.secondary)}</div></div><div class="hero-art"><img src="assets/images/chrome.svg" width="520" height="520" alt="Серебристая хромированная скульптура"><span class="object-label" aria-hidden="true">SMM · АВИТО · ГЕО</span></div></section><div class="ticker" aria-hidden="true"><div class="ticker-track">${Array(2).fill(`<div class="ticker-group">${ticker.map(t=>`<span>${t}</span>`).join('')}</div>`).join('')}</div></div><section id="about" class="wrap about" style="grid-template-columns:minmax(0,1fr);max-width:900px"><div class="reveal"><div class="eyebrow">Обо мне</div><h2>${e(data.about.title)}</h2>${data.about.paragraphs.map(p=>`<p>${e(p)}</p>`).join('')}</div></section>${section('cases','01','Портфолио',data.copy.cases.title,data.copy.cases.description,featuredCases())}${section('visuals','02','Визуалы',data.copy.visuals.title,data.copy.visuals.description,gallery(),'gallery-section')}${section('video','03','Видео',data.copy.videos.title,data.copy.videos.description,videoGrid())}${section('services','04','Услуги',data.copy.services.title,data.copy.services.description,services())}${section('faq','05','FAQ','Частые вопросы','',faq())}`;
+  $('#main').innerHTML = `<section class="wrap hero"><div class="hero-copy"><div class="eyebrow">${e(data.hero.eyebrow)}</div><h1>${e(data.hero.title)}</h1><p>${e(data.hero.subtitle)}</p><div class="button-row">${btn(data.hero.primary,'cases.html'+draftSuffix,'dark')}${telegram(data.hero.secondary)}</div></div><div class="hero-art"><img src="assets/images/chrome.svg" width="520" height="520" alt="Серебристая хромированная скульптура"><span class="object-label" aria-hidden="true">SMM · АВИТО · ГЕО</span></div></section><div class="ticker" aria-hidden="true"><div class="ticker-track">${Array(2).fill(`<div class="ticker-group">${ticker.map(t=>`<span>${t}</span>`).join('')}</div>`).join('')}</div></div><section id="about" class="wrap about about-with-avatar">${avatarMarkup}<div class="reveal"><div class="eyebrow">Обо мне</div><h2>${e(data.about.title)}</h2>${data.about.paragraphs.map(p=>`<p>${e(p)}</p>`).join('')}</div></section>${section('cases','01','Портфолио',data.copy.cases.title,data.copy.cases.description,featuredCases())}${section('visuals','02','Визуалы',data.copy.visuals.title,data.copy.visuals.description,gallery(),'gallery-section')}${section('video','03','Видео',data.copy.videos.title,data.copy.videos.description,videoGrid())}${section('services','04','Услуги',data.copy.services.title,data.copy.services.description,services())}${section('faq','05','FAQ','Частые вопросы','',faq())}`;
   if(data.services.length)switchService(data.services[0].id);
+  initAvatar();
 }
 
 function renderCatalog() {
@@ -267,6 +269,7 @@ function initAnalytics() {
   notice.hidden=saved==='accepted'||saved==='rejected';
   if(saved==='accepted') start();
 }
+
 
 
 
